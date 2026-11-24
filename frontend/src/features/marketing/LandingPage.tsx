@@ -1,173 +1,157 @@
 import { Link } from "@tanstack/react-router"
-import { ChevronDown } from "lucide-react"
-import { type ReactNode, useEffect, useId, useState } from "react"
-
-import { track } from "@/features/marketing/analytics"
+import { ArrowRight, ChevronDown } from "lucide-react"
 import {
-  FileListArtifact,
-  HitlCard,
-  SchemaArtifact,
-  ScriptArtifact,
-  WidgetMock,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react"
+
+import { type CapabilityTab, track } from "@/features/marketing/analytics"
+import {
+  ActionsStepPanel,
+  AnnotatedHitlCard,
+  DocsPanel,
+  EmbedSnippet,
+  FilesStepPanel,
+  ProductScene,
+  TaskPanel,
 } from "@/features/marketing/artifacts"
 import { LandingFooter } from "@/features/marketing/LandingFooter"
 import { LandingHeader } from "@/features/marketing/LandingHeader"
-import { Button } from "@/shared/ui/button"
+import { cn } from "@/shared/lib/utils"
 
-const PROOF = [
+const FACTS = [
+  { fact: "Your own pages", label: "Answers come from the docs you upload." },
+  { fact: "A yes, first", label: "Account changes wait for the customer." },
+  { fact: "Isolated chat", label: "The widget will not restyle the app." },
   {
-    fact: "Under 5 minutes",
-    label: "Upload docs, register a tool, copy one script tag",
-  },
-  {
-    fact: "Confirm before it happens",
-    label: "They confirm the action. Then the agent does it.",
-  },
-  {
-    fact: "Isolated widget",
-    label: "Your CSS stays out. Ours stays in.",
+    fact: "This week",
+    label: "Docs, a few actions, then it is in the product.",
   },
 ] as const
 
-const PROBLEMS = [
-  {
-    title: "Stale knowledge",
-    body: "The bot answers from a wiki that last matched the product two releases ago.",
-  },
-  {
-    title: "Passive answers",
-    body: "“Go to Settings → Billing → Cancel” is not help. It is a reading assignment.",
-  },
-  {
-    title: "Unsafe agents",
-    body: "An agent that can act without a confirmation gate is how refunds and deletes escape into production.",
-  },
+const MANIFESTO_CHIPS = [
+  "cancel a plan",
+  "export a file",
+  "change a seat",
+  "get an answer from your docs",
 ] as const
+
+const CAPABILITIES: {
+  id: CapabilityTab
+  label: string
+  title: string
+  body: string
+}[] = [
+  {
+    id: "knowledge",
+    label: "Knowledge",
+    title: "We read your pages. You keep the source of truth.",
+    body: "Help articles, billing rules, the product guide. If those pages don’t cover the question, the assistant says so.",
+  },
+  {
+    id: "actions",
+    label: "Actions",
+    title: "The reply can be the file, the plan, or the seat.",
+    body: "Customers ask in the chat. They see what will happen. Then the product does it.",
+  },
+  {
+    id: "control",
+    label: "Control",
+    title: "A change waits on the customer.",
+    body: "Ending a plan, charging a card, or deleting an account shows what will happen in plain language. Confirm does it. Go back stops it.",
+  },
+  {
+    id: "embed",
+    label: "Embed",
+    title: "One snippet. The chat stays in its own frame.",
+    body: "Paste it in. It will not restyle the app.",
+  },
+]
 
 const STEPS = [
   {
     n: "01",
-    title: "Feed it what you already have",
-    body: "Drop PDFs, Markdown, or pasted docs. The agent retrieves from that corpus immediately.",
-    artifact: <FileListArtifact />,
+    title: "Add the pages",
+    body: "Help articles, billing rules, the product guide.",
+    artifact: "files" as const,
   },
   {
     n: "02",
-    title: "Register the actions",
-    body: "Point at OpenAPI, a schema, or a function. Writes ask the user to confirm the action first.",
-    artifact: <SchemaArtifact />,
+    title: "Name the changes",
+    body: "Plans, files, seats. You choose which ones wait for a yes.",
+    artifact: "actions" as const,
   },
   {
     n: "03",
-    title: "Drop the widget",
-    body: "One script tag, Shadow DOM, signed user context. The same agent is now in their product.",
-    artifact: <ScriptArtifact />,
+    title: "Place the chat",
+    body: "One snippet. The chat stays in its own frame, so it will not restyle the app.",
+    artifact: "embed" as const,
   },
 ] as const
 
-const SECURITY_POINTS = [
+const DEEPER = [
   {
-    title: "Signed user context",
-    body: "Every session carries a signed user token.",
+    title: "Control",
+    line: "A change waits on a yes.",
+    hash: "safety",
   },
   {
-    title: "Read vs write",
-    body: "Tools are classified before they can run.",
+    title: "Setup",
+    line: "Three steps. Then it is in the product.",
+    hash: "how-it-works",
   },
   {
-    title: "Confirm the action",
-    body: "They confirm what will happen, in plain language. They never see the API.",
-  },
-  {
-    title: "Go back means abort",
-    body: "Go back aborts. The agent does not retry quietly.",
-  },
-] as const
-
-const AUDIENCES = [
-  {
-    title: "Engineering",
-    body: "Ship an agent surface without a custom orchestration project. You wire the APIs; their customers never see them.",
-  },
-  {
-    title: "Product / docs",
-    body: "Put current manuals in front of the agent and keep customer-facing wording accurate.",
-  },
-  {
-    title: "Their end-users",
-    body: "Ask in the product and get the task offered, not a tour of the settings tree.",
-  },
-] as const
-
-const COMPARE = [
-  {
-    row: "“How do I export?”",
-    left: "A link to an article",
-    right: "Offer to export, then do it",
-  },
-  {
-    row: "Knowledge",
-    left: "Static help-center articles",
-    right: "The docs you uploaded",
-  },
-  {
-    row: "Writes",
-    left: "None, or hidden automations",
-    right: "They confirm the action first",
-  },
-  {
-    row: "Install",
-    left: "Another chat bubble",
-    right: "One isolated script",
+    title: "Questions",
+    line: "What it will not do on its own.",
+    hash: "faq",
   },
 ] as const
 
 const FAQ_ITEMS: { q: string; a: ReactNode }[] = [
   {
-    q: "Do I need to connect GitHub to try this?",
-    a: "No. Upload documents and register tools by hand. Repository sync is a later path, not the front door.",
+    q: "Can it change an account on its own?",
+    a: "No. Ending a plan, taking a payment, or deleting something waits. Confirm goes ahead. Go back stops it.",
   },
   {
-    q: "What happens if the agent wants to delete or charge?",
-    a: "That is a write. The widget asks them to confirm the action in plain language. Confirm does it. Go back does not. They never see an API.",
+    q: "What if our docs don’t cover the question?",
+    a: "It says it doesn’t know. It will not fill the gap with a guess from the open web.",
   },
   {
-    q: "Will this restyle our app?",
-    a: "The widget runs in Shadow DOM. Host CSS stays out; widget CSS stays in.",
+    q: "Do we have to rewrite the help center?",
+    a: "No. Start with the pages you already published.",
   },
   {
-    q: "Is there a free tier?",
-    a: "Yes. Create an account, ingest a small corpus, and embed the widget. Paid limits and automation come after you have a working agent.",
+    q: "Do we need GitHub to try this?",
+    a: "No. Upload documents and name the changes by hand. Repository sync is a later path, not the front door.",
   },
   {
-    q: "Where does user data go?",
+    q: "Will it restyle our app?",
+    a: "No. The chat draws inside its own frame, so your styles stay yours.",
+  },
+  {
+    q: "How long does setup take?",
+    a: "Upload a document, name one change, and paste the snippet. Most teams see it in their app the same day.",
+  },
+  {
+    q: "Can we try it before we pay?",
+    a: "Yes. Make an account and point it at your docs. No sales call.",
+  },
+  {
+    q: "Where does the conversation go?",
     a: (
       <>
-        Chat and tool calls run through our backend so the model can retrieve
-        and act. You authorize actions with a signed user context. Full
-        data-processing terms live in the{" "}
+        Through our service, so it can read your docs and carry out the change.
+        The details are in the{" "}
         <Link
           to="/privacy"
-          className="text-primary underline-offset-4 hover:underline"
+          className="text-[#c2410c] underline-offset-4 hover:underline"
         >
           Privacy Policy
         </Link>
         .
-      </>
-    ),
-  },
-  {
-    q: "Can we talk to sales?",
-    a: (
-      <>
-        For volume, SSO, or a security review, use{" "}
-        <a
-          href="mailto:hello@actionable.ai"
-          className="text-primary underline-offset-4 hover:underline"
-        >
-          Contact
-        </a>
-        . The default path is self-serve signup.
       </>
     ),
   },
@@ -179,20 +163,19 @@ export function LandingPage() {
   }, [])
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="marketing flex min-h-svh flex-col">
       <a href="#hero-heading" className="skip-link">
         Skip to content
       </a>
       <LandingHeader />
       <main>
         <Hero />
-        <ProofStrip />
-        <Problem />
+        <Manifesto />
+        <Capabilities />
+        <SeeIt />
         <HowItWorks />
-        <Features />
-        <Security />
-        <Audiences />
-        <Compare />
+        <GoDeeper />
+        <Safety />
         <Faq />
         <ClosingCta />
       </main>
@@ -201,136 +184,291 @@ export function LandingPage() {
   )
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow?: string
-  title: string
-  children?: ReactNode
-}) {
-  return (
-    <header className="mb-12 max-w-2xl">
-      {eyebrow ? (
-        <p className="text-primary mb-3 text-[13px] font-medium tracking-wide">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 className="text-section">{title}</h2>
-      {children ? (
-        <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-          {children}
-        </p>
-      ) : null}
-    </header>
-  )
-}
-
 function Hero() {
   return (
-    <section className="page-content grid items-start gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20 lg:py-24">
-      <div>
-        <p className="text-primary text-[13px] font-medium tracking-wide">
-          Agent infrastructure for SaaS products
-        </p>
-        <h1 id="hero-heading" className="text-display mt-5">
-          Give your product an agent that can actually do things.
-        </h1>
-        <p className="text-muted-foreground mt-6 max-w-lg text-lg leading-relaxed">
-          Embed a widget that answers from your docs, does the work in your
-          product, and asks before anything that cannot be undone. Live in
-          minutes, not a quarter.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" asChild>
+    <section className="relative flex min-h-[calc(100svh-4rem)] flex-col">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+        <HeroArt />
+        <div className="relative z-10 max-w-4xl">
+          <h1
+            id="hero-heading"
+            className="font-display text-[clamp(3rem,8vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.035em] text-balance"
+          >
+            An assistant that can finish the request.
+          </h1>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#57534e]">
+            It answers from the docs you upload. When the customer needs a
+            change — a plan, a file, a seat — it makes that change only after
+            they agree.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/signup"
+              className="m-btn m-btn-primary"
               onClick={() =>
                 track({ event: "cta_get_started", placement: "hero" })
               }
             >
-              Get started for free
+              Start free
             </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
             <Link
               to="/"
-              hash="how-it-works"
-              onClick={() =>
-                track({ event: "nav_anchor", target: "how-it-works" })
-              }
+              hash="see-it"
+              className="m-btn m-btn-secondary"
+              onClick={() => track({ event: "nav_anchor", target: "see-it" })}
             >
-              See how it works
+              See it work
             </Link>
-          </Button>
+          </div>
         </div>
       </div>
-      <div className="flex justify-center lg:justify-end">
-        <WidgetMock />
+      <Proof />
+    </section>
+  )
+}
+
+function HeroArt() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div className="absolute top-[-45%] left-1/2 size-[72rem] -translate-x-1/2 rounded-full border border-[#e7dfd6]" />
+      <div className="absolute bottom-0 left-0 flex items-end">
+        <span className="block h-24 w-20 bg-[#c2410c]" />
+        <span className="block h-14 w-14 bg-[#ea580c]" />
+        <span className="block h-[4.5rem] w-16 bg-[#9a3412]" />
+      </div>
+      <span className="absolute right-8 bottom-10 block size-14 rotate-45 bg-[#c2410c]" />
+    </div>
+  )
+}
+
+function Proof() {
+  return (
+    <ul className="relative z-10 grid border-t border-[#e7dfd6] sm:grid-cols-2 lg:grid-cols-4">
+      {FACTS.map((item) => (
+        <li
+          key={item.fact}
+          className="border-b border-[#e7dfd6] px-6 py-8 sm:odd:border-r lg:border-r lg:border-b-0 lg:[&:nth-child(4n)]:border-r-0"
+        >
+          <p className="font-medium">{item.fact}</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#57534e]">
+            {item.label}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const update = () => setReduced(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+
+  return reduced
+}
+
+function Manifesto() {
+  const reduced = usePrefersReducedMotion()
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (reduced) return
+    const id = window.setInterval(() => {
+      setIndex((n) => (n + 1) % MANIFESTO_CHIPS.length)
+    }, 2400)
+    return () => window.clearInterval(id)
+  }, [reduced])
+
+  return (
+    <section className="border-t border-[#e7dfd6] px-6 py-24 text-center lg:py-32">
+      <h2 className="font-display mx-auto max-w-3xl text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.12] font-medium tracking-[-0.03em] text-balance">
+        The customer should not leave the chat to
+      </h2>
+      <ul className="mt-10 flex flex-col items-center gap-2">
+        {MANIFESTO_CHIPS.map((chip, chipIndex) => {
+          const active = reduced || chipIndex === index
+          return (
+            <li
+              key={chip}
+              className={cn(
+                "rounded-xl border px-5 py-3 text-lg transition-colors duration-150",
+                active
+                  ? "border-[#c2410c] bg-white text-[#1c1917]"
+                  : "border-transparent text-[#a8a29e]",
+              )}
+            >
+              {chip}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="sr-only" aria-live="polite">
+        {MANIFESTO_CHIPS[index]}
+      </p>
+    </section>
+  )
+}
+
+function Capabilities() {
+  const [tab, setTab] = useState<CapabilityTab>("knowledge")
+  const baseId = useId()
+  const active = CAPABILITIES.find((item) => item.id === tab) ?? CAPABILITIES[0]
+
+  const selectTab = (id: CapabilityTab) => {
+    setTab(id)
+    track({ event: "capability_tab", tab: id })
+  }
+
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "ArrowRight" &&
+      event.key !== "ArrowLeft"
+    ) {
+      return
+    }
+    event.preventDefault()
+    const current = CAPABILITIES.findIndex((item) => item.id === tab)
+    const delta =
+      event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1
+    const next =
+      CAPABILITIES[
+        (current + delta + CAPABILITIES.length) % CAPABILITIES.length
+      ]
+    selectTab(next.id)
+    document.getElementById(`${baseId}-tab-${next.id}`)?.focus()
+  }
+
+  return (
+    <section id="product" className="scroll-mt-16 border-t border-[#e7dfd6]">
+      <div className="m-shell py-16 lg:py-24">
+        <h2 className="font-display max-w-3xl text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+          You decide how the assistant works in the product.
+        </h2>
+      </div>
+      <div className="border-t border-[#e7dfd6] lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="border-b border-[#e7dfd6] p-4 lg:border-r lg:border-b-0 lg:p-6">
+          <div
+            role="tablist"
+            aria-label="Product capabilities"
+            aria-orientation="vertical"
+            className="flex flex-col overflow-hidden rounded-xl border border-[#e7dfd6] bg-white"
+          >
+            {CAPABILITIES.map((item) => {
+              const selected = item.id === tab
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`${baseId}-tab-${item.id}`}
+                  aria-selected={selected}
+                  aria-controls={`${baseId}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  className={cn(
+                    "flex items-center justify-between gap-3 border-b border-[#e7dfd6] px-4 py-3.5 text-left text-sm font-medium last:border-b-0",
+                    selected
+                      ? "bg-white text-[#1c1917]"
+                      : "text-[#57534e] hover:text-[#1c1917]",
+                  )}
+                  onClick={() => selectTab(item.id)}
+                  onKeyDown={onTabKeyDown}
+                >
+                  {item.label}
+                  {selected ? (
+                    <ArrowRight className="size-4 text-[#c2410c]" />
+                  ) : (
+                    <span className="size-4" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel`}
+          aria-labelledby={`${baseId}-tab-${active.id}`}
+          className="flex flex-col gap-8 p-6 sm:p-8 lg:p-12"
+        >
+          <div className="max-w-xl">
+            <h3 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em] text-balance">
+              {active.title}
+            </h3>
+            <p className="mt-4 text-lg leading-relaxed text-[#57534e]">
+              {active.body}
+            </p>
+          </div>
+          {tab === "knowledge" ? <DocsPanel /> : null}
+          {tab === "actions" ? <TaskPanel /> : null}
+          {tab === "control" ? <AnnotatedHitlCard /> : null}
+          {tab === "embed" ? (
+            <div className="max-w-xl">
+              <EmbedSnippet />
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   )
 }
 
-function ProofStrip() {
+function SeeIt() {
   return (
-    <section>
-      <ul className="page-content grid border-t sm:grid-cols-3">
-        {PROOF.map((item, index) => (
-          <li
-            key={item.fact}
-            className={
-              index > 0
-                ? "border-t py-8 sm:border-t-0 sm:border-l sm:px-10 sm:py-9"
-                : "py-8 sm:py-9 sm:pr-10"
-            }
-          >
-            <p className="font-semibold">{item.fact}</p>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              {item.label}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Problem() {
-  return (
-    <section className="page-section page-content">
-      <SectionHeading title="Most in-product chat still leaves the user to finish the job." />
-      <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
-        {PROBLEMS.map((item) => (
-          <li key={item.title}>
-            <h3 className="text-base font-semibold">{item.title}</h3>
-            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-              {item.body}
-            </p>
-          </li>
-        ))}
-      </ul>
+    <section id="see-it" className="scroll-mt-16 border-t border-[#e7dfd6]">
+      <div className="m-shell py-16 lg:py-24">
+        <h2 className="font-display max-w-3xl text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+          See it finish the request.
+        </h2>
+        <div className="mt-10 lg:mt-14">
+          <ProductScene />
+        </div>
+      </div>
     </section>
   )
 }
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="page-section page-content">
-      <SectionHeading
-        eyebrow="How it works"
-        title="Three steps. Then it lives in your app."
-      />
-      <ol className="grid gap-12 lg:grid-cols-3 lg:gap-10">
+    <section
+      id="how-it-works"
+      className="scroll-mt-16 border-t border-[#e7dfd6]"
+    >
+      <div className="m-shell py-16 lg:py-24">
+        <h2 className="font-display max-w-xl text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+          Three steps. Then it is in the product.
+        </h2>
+      </div>
+      <ol className="grid border-t border-[#e7dfd6] lg:grid-cols-3">
         {STEPS.map((step) => (
-          <li key={step.n} className="flex flex-col">
-            <span className="text-primary font-mono text-sm">{step.n}</span>
-            <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-            <p className="text-muted-foreground mt-3 mb-6 flex-1 text-sm leading-relaxed">
-              {step.body}
-            </p>
-            {step.artifact}
+          <li
+            key={step.n}
+            className="flex min-w-0 flex-col gap-5 border-b border-[#e7dfd6] px-6 py-10 last:border-b-0 lg:border-r lg:border-b-0 lg:px-10 lg:py-14 lg:last:border-r-0"
+          >
+            <div>
+              <span className="font-display text-2xl text-[#c2410c]">
+                {step.n}
+              </span>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#57534e]">
+                {step.body}
+              </p>
+            </div>
+            {step.artifact === "files" ? <FilesStepPanel /> : null}
+            {step.artifact === "actions" ? <ActionsStepPanel /> : null}
+            {step.artifact === "embed" ? <EmbedSnippet /> : null}
           </li>
         ))}
       </ol>
@@ -338,41 +476,35 @@ function HowItWorks() {
   )
 }
 
-function Features() {
-  const items = [
-    {
-      title: "They confirm the action",
-      body: "Writes show what will happen, in plain language. They confirm or go back. They never see an API.",
-      artifact: <HitlCard />,
-    },
-    {
-      title: "Knowledge in minutes",
-      body: "Upload policies, manuals, and product docs. Retrieval is the default path for questions that should not become an action.",
-      artifact: <FileListArtifact />,
-    },
-    {
-      title: "Bring your own APIs",
-      body: "Paste OpenAPI or a JSON schema. You keep the APIs. The agent gets a typed contract. Their customers never see a request.",
-      artifact: <SchemaArtifact />,
-    },
-    {
-      title: "A widget that will not fight your CSS",
-      body: "Shadow DOM isolation, small payload, XSS sanitization. Built so an engineer can ship it without a design-system collision.",
-      artifact: <ScriptArtifact />,
-    },
-  ] as const
-
+function GoDeeper() {
   return (
-    <section id="features" className="page-section page-content">
-      <SectionHeading eyebrow="Features" title="Built to act, with a brake." />
-      <ul className="grid gap-x-12 gap-y-14 md:grid-cols-2">
-        {items.map((item) => (
-          <li key={item.title} className="flex flex-col">
-            <h3 className="text-lg font-semibold">{item.title}</h3>
-            <p className="text-muted-foreground mt-3 mb-6 flex-1 text-sm leading-relaxed">
-              {item.body}
-            </p>
-            {item.artifact}
+    <section className="border-t border-[#e7dfd6]">
+      <div className="m-shell py-16 lg:py-24">
+        <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em]">
+          Go deeper.
+        </h2>
+      </div>
+      <ul className="grid border-t border-[#e7dfd6] lg:grid-cols-3">
+        {DEEPER.map((card) => (
+          <li
+            key={card.hash}
+            className="border-b border-[#e7dfd6] last:border-b-0 lg:border-r lg:border-b-0 lg:last:border-r-0"
+          >
+            <Link
+              to="/"
+              hash={card.hash}
+              className="flex h-full flex-col gap-4 px-6 py-10 transition-colors duration-150 hover:bg-white lg:px-10 lg:py-14"
+              onClick={() => track({ event: "nav_anchor", target: card.hash })}
+            >
+              <p className="text-sm font-medium text-[#c2410c]">{card.title}</p>
+              <p className="font-display text-2xl leading-snug font-medium tracking-tight text-balance">
+                {card.line}
+              </p>
+              <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium">
+                Read
+                <ArrowRight className="size-4" />
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -380,83 +512,24 @@ function Features() {
   )
 }
 
-function Security() {
+function Safety() {
   return (
-    <section id="security" className="page-section page-content">
-      <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
+    <section
+      id="safety"
+      className="scroll-mt-16 border-t border-[#1c1917] bg-[#1c1917] text-[#f6f1ea]"
+    >
+      <div className="m-shell grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
         <div>
-          <SectionHeading
-            eyebrow="Security"
-            title="The agent does not get a blank check."
-          >
-            Your backend remains the source of authorization. The platform does
-            not invent permissions.
-          </SectionHeading>
-          <ul className="flex flex-col gap-6">
-            {SECURITY_POINTS.map((item) => (
-              <li key={item.title}>
-                <h3 className="text-sm font-semibold">{item.title}</h3>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  {item.body}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="lg:pt-10">
-          <HitlCard />
-          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-            What they see: the action, the consequence, a choice. No endpoint.
+          <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+            Nothing writes until they agree.
+          </h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-[#d6cdc4]">
+            Ending a plan, charging a card, or deleting an account shows what
+            will happen in plain language. Confirm does it. Go back stops it.
+            Your app still decides who is allowed.
           </p>
         </div>
-      </div>
-    </section>
-  )
-}
-
-function Audiences() {
-  return (
-    <section className="page-section page-content">
-      <SectionHeading title="One platform, three jobs." />
-      <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
-        {AUDIENCES.map((item) => (
-          <li key={item.title}>
-            <h3 className="text-base font-semibold">{item.title}</h3>
-            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-              {item.body}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Compare() {
-  return (
-    <section className="page-section page-content">
-      <SectionHeading title="A help-center bot vs an agent that does the work." />
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <thead>
-            <tr className="border-b">
-              <th className="w-[28%] py-3 pr-6 font-medium"> </th>
-              <th className="text-muted-foreground py-3 pr-6 font-medium">
-                Help-center chatbot
-              </th>
-              <th className="py-3 font-medium">Your agent</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARE.map((row) => (
-              <tr key={row.row} className="border-b last:border-b-0">
-                <th className="py-4 pr-6 font-medium">{row.row}</th>
-                <td className="text-muted-foreground py-4 pr-6">{row.left}</td>
-                <td className="py-4">{row.right}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <AnnotatedHitlCard />
       </div>
     </section>
   )
@@ -467,38 +540,42 @@ function Faq() {
   const baseId = useId()
 
   return (
-    <section id="faq" className="page-section page-content">
-      <SectionHeading eyebrow="FAQ" title="Straight answers." />
-      <div className="max-w-3xl divide-y border-y">
-        {FAQ_ITEMS.map((item, index) => {
-          const panelId = `${baseId}-panel-${index}`
-          const isOpen = open === index
-          return (
-            <div key={item.q}>
-              <h3>
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15px] font-medium"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpen(isOpen ? null : index)}
+    <section id="faq" className="scroll-mt-16 border-t border-[#e7dfd6]">
+      <div className="m-shell grid gap-10 py-16 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-20 lg:py-24">
+        <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+          Questions before you start
+        </h2>
+        <div className="border-t border-[#e7dfd6]">
+          {FAQ_ITEMS.map((item, index) => {
+            const panelId = `${baseId}-panel-${index}`
+            const isOpen = open === index
+            return (
+              <div key={item.q} className="border-b border-[#e7dfd6]">
+                <h3>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15px] font-medium"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpen(isOpen ? null : index)}
+                  >
+                    {item.q}
+                    <ChevronDown
+                      className={`size-4 shrink-0 text-[#57534e] transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  hidden={!isOpen}
+                  className="pb-5 text-[15px] leading-relaxed text-[#57534e]"
                 >
-                  {item.q}
-                  <ChevronDown
-                    className={`text-muted-foreground size-4 shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-              </h3>
-              <div
-                id={panelId}
-                hidden={!isOpen}
-                className="text-muted-foreground pb-5 text-[15px] leading-relaxed"
-              >
-                {item.a}
+                  {item.a}
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
     </section>
   )
@@ -506,28 +583,37 @@ function Faq() {
 
 function ClosingCta() {
   return (
-    <section className="page-section page-content">
-      <h2 className="text-section max-w-xl">Ship the agent this week.</h2>
-      <p className="text-muted-foreground mt-4 max-w-lg text-lg leading-relaxed">
-        Create an account, upload a manual, register one action, paste the
-        script tag.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button size="lg" asChild>
-          <Link
-            to="/signup"
-            onClick={() =>
-              track({ event: "cta_get_started", placement: "footer_band" })
-            }
-          >
-            Get started for free
-          </Link>
-        </Button>
-        <Button size="lg" variant="outline" asChild>
-          <Link to="/login" onClick={() => track({ event: "cta_login" })}>
-            Log in
-          </Link>
-        </Button>
+    <section className="bg-[#c2410c] text-white">
+      <div className="m-shell py-20 lg:py-28">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl">
+            <h2 className="font-display text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
+              Start with one document.
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-white/85">
+              Name one change it is allowed to make. Then ask it something your
+              customers already ask.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/signup"
+              className="m-btn bg-white text-[#c2410c] hover:bg-[#f6f1ea]"
+              onClick={() =>
+                track({ event: "cta_get_started", placement: "footer_band" })
+              }
+            >
+              Start free
+            </Link>
+            <Link
+              to="/login"
+              className="m-btn border border-white/35 text-white hover:bg-white/10"
+              onClick={() => track({ event: "cta_login" })}
+            >
+              Log in
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   )

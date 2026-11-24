@@ -4,11 +4,11 @@
 
 - **Product:** Actionable AI (A²I) Platform
 - **Feature:** Public marketing site (`/`)
-- **Version:** MVP (Phase 1)
-- **Status:** Draft
+- **Version:** MVP (Phase 2 — editorial site)
+- **Status:** Implemented
 - **Owner:** Product Team
-- **Last Updated:** 2026-08-23
-- **Replaces:** Previous public marketing site spec (teal / slate-blue visual system retired)
+- **Last Updated:** 2026-11-24
+- **Replaces:** Phase 1 public marketing site spec (long-scroll chapters, left-aligned hero, compare table)
 
 ---
 
@@ -19,7 +19,7 @@
 Convert B2B visitors — especially developers evaluating an embeddable agent — into signed-up users. The page must make three things obvious in under ten seconds:
 
 1. This is not a chatbot that dumps help-center links.
-2. The agent can execute the visitor’s own APIs and UI actions.
+2. The assistant can finish the request (plan, file, seat) in the product.
 3. Destructive work never runs without a human confirmation.
 
 ### User Goal
@@ -30,7 +30,7 @@ Understand the product, trust that write-actions are gated, and start a free acc
 
 | Persona | Role on this page |
 | --- | --- |
-| David, Lead Engineer (Integrator) | Primary buyer. Scans for time-to-value, API mapping, bundle size, HITL. |
+| David, Lead Engineer (Integrator) | Primary buyer. Scans for time-to-value, HITL, embed. |
 | Sarah, Product / Technical Writer | Secondary. Looks for knowledge quality and review control. |
 | Evaluator (security / founder) | Skims HITL, isolation, and data handling before approving a trial. |
 
@@ -44,104 +44,83 @@ End-users of *client* apps do not land here. Do not write copy as if they do.
 
 ### Success Criteria
 
-- Visitor can explain, in one sentence, that A²I embeds an agent which answers from uploaded knowledge *and* calls registered tools with HITL on writes.
-- Primary CTA (`Get started for free`) is visible above the fold and again at the close.
-- Logged-in users who hit `/` go to the dashboard; logged-out users see this page (the current `/` → `/login` redirect is wrong and must be removed).
+- Visitor can explain, in one sentence, that A²I embeds an agent which answers from uploaded knowledge *and* finishes account changes only after the customer confirms.
+- Primary CTA (`Start free`) is visible above the fold and again at the close.
+- Logged-in users who hit `/` go to `/dashboard`; logged-out users see this page.
 - No 404s from header/footer links. If a destination is not shipped, omit the link.
 
 ---
 
 ## 2. Positioning
 
-**One-liner:** Embed an agent that answers from your docs and does the work in your product.
+**One-liner:** An assistant that can finish the request.
 
-**Category:** Developer infrastructure for in-product agents. Not a helpdesk, not a generic chatbot builder, not a LangChain tutorial.
+**Category:** Developer infrastructure for in-product agents. Not a helpdesk, not a generic chatbot builder.
 
-**Promise:** Live on a client site in minutes: upload knowledge, register actions, drop one script tag.
+**Promise:** Answers from docs you upload. When the customer needs a change, it makes that change only after they agree. Live this week.
 
 **Proof the page must show, not claim:** a chat that turns “cancel my subscription” into a confirmation of **that action** in plain language — then Go back / Confirm. Never show an endpoint in the widget.
 
-**Do not say on this page:** MVP, v1, LangChain, architecture codenames, “coming soon” as a feature, “enterprise-grade” without a concrete control next to it.
+**Do not say on this page:** MVP, v1, LangChain, OpenAPI, Shadow DOM, architecture codenames, “coming soon” as a feature, “enterprise-grade” without a concrete control next to it.
 
 ---
 
 ## 3. Brand & visual direction
 
-The previous marketing visual system used teal as the brand accent. Teal is retired. Neutrals stay zinc (true gray, not slate-blue). The product still reads as a **control surface**: high contrast, full-bleed, left-aligned, no decorative chrome.
+The whole product uses **cream + ember + Fraunces**. Marketing, auth, dashboard, and the embeddable widget share the same tokens. Product frames (browser chrome, widget, HITL card) stay high-contrast white on the cream canvas. Ember is the only brand accent. Dark mode is a warm stone analog of the same system; the public landing page stays cream even if the visitor has dark selected.
+
+The page is **editorial**, not a feature brochure. Layout language (sparse hero, hairline grid, manifesto chips, vertical capability tabs, story module, “Go deeper” cards, color-block close) is inspired by [mistral.ai](https://mistral.ai). Do not copy their pixel art, mascot, logos, or voice. Do not name them on the public page.
 
 ### 3.1 Accent: ember
 
-**Ember** (`orange`) is the only brand color. It is the *act* signal — primary buttons, text links, active nav, the confirm control on HITL cards. It is not decoration.
+| Token | Light (app-wide) | Use |
+| --- | --- | --- |
+| Background | `#F6F1EA` | Page canvas |
+| Surface | `#FFFFFF` | Cards, panels, product frames |
+| Elevated | `#FBF8F4` | Chrome, agent bubbles |
+| Border | `#E7DFD6` | 1px rules, the main graphic device |
+| Text | `#1C1917` | Headings, body |
+| Muted text | `#57534E` | Supporting copy |
+| **Accent** | `#C2410C` | Primary CTA, links, active states, color-block close |
+| Accent hover | `#9A3412` | Hover / focus of accent |
+| Danger | badge `#9F2D22` on `#FDE8E4` | HITL “Cannot be undone” |
+| Success | `#0F766E` | Done lines |
 
-| Token | Dark (default) | Light | Use |
-| --- | --- | --- | --- |
-| Background | `#09090B` | `#FAFAF9` | Page canvas |
-| Surface | `#18181B` | `#FFFFFF` | Header, cards, panels |
-| Elevated | `#27272A` | `#F5F5F4` | Hover, code chrome, agent bubbles |
-| Border | `#3F3F46` | `#E7E5E4` | 1px rules |
-| Text | `#FAFAFA` | `#18181B` | Headings, body |
-| Muted text | `#A1A1AA` | `#57534E` | Supporting copy (≥ 4.5:1) |
-| **Accent** | `#F97316` | `#C2410C` | Primary CTA, links, active states |
-| Accent hover | `#FB923C` | `#9A3412` | Hover / focus of accent |
-| Accent foreground | `#1C1008` | `#FFFFFF` | Text/icons on accent fills |
-| Danger | `#F87171` | `#DC2626` | HITL cancel, destructive only |
-| Success | `#34D399` | `#059669` | Connected / confirmed |
-
-Why ember, not teal or blue: teal looked medical/SaaS; `#2563EB` looks like every dashboard kit. Ember is the industrial “execute” color on a dark instrument panel. One accent only. No second brand color. No gradients, glow, or glass.
+No glow or glass. Product frames use a 1px border, not a drop shadow. Geometric corner marks on the hero are original rectangles and a hairline arc — never pixel characters.
 
 ### 3.2 Type and layout
 
-- **Sans:** Inter. **Mono:** JetBrains Mono (endpoints, script tags, IDs only).
-- **Display:** `clamp(2.75rem, 6vw, 4.5rem)`, weight 600, tracking `-0.03em`, line-height 1.05.
-- **Section title:** `clamp(1.75rem, 3vw, 2.5rem)`, weight 600, tracking `-0.02em`.
-- **Subhead:** 18–20px / 400 / 1.5. **Body:** 16px / 400 / 1.6. **Meta:** 13–14px / 500.
-- Marketing type is **left-aligned**. Centered heroes are banned.
-- **Full width.** No centered `72rem` island. Horizontal gutter only: 16 / 24 / 32 / 40px at `sm / lg / xl`.
-- Split sections: copy left, artifact right. Stack to a single column below `lg`, copy first.
-- Separate bands with a 1px border, not a new background *and* a gap *and* a shadow.
-- Radius 8px on buttons/cards; 4px on badges. No pills except status dots.
-- Motion: 150ms ease-out on hover/open. No scroll-fade of above-the-fold content. Honor `prefers-reduced-motion`.
-- Default theme: dark. Light mode is first-class (same structure, ember darkened for contrast on paper).
+- **Sans:** Inter. **Display (marketing):** Fraunces. **Mono:** JetBrains Mono (script tags only).
+- **Hero and manifesto are centered.** Product modules, FAQ, and how-it-works are left-aligned.
+- Shell: full width. Hairline grids (proof, go-deeper, how-it-works) go edge to edge inside the viewport with internal cell borders. Copy in those cells still uses `.m-shell` padding.
+- Capability module: vertical tab rail on `lg+`; stacked tabs above the panel below `lg`.
+- Motion: 150ms ease-out. Hero has no scroll-fade. Manifesto chips may rotate; honor `prefers-reduced-motion` by showing every chip at equal weight and not auto-advancing.
 
 ### 3.3 Buttons
 
-- Primary: solid ember, accent-foreground text, height 40px, radius 8px.
-- Secondary: 1px border, transparent fill, hover = elevated surface.
-- Danger: solid danger, white (light) / near-white (dark) text. HITL Cancel only.
-- No drop shadows. No gradient fills.
+- Primary: solid ember, white text. Header primary is a flush ember cell, not a rounded pill.
+- Secondary: 1px border, white fill.
+- No drop shadows. No gradient fills. The closing band is **solid ember**, not a gradient.
 
 ---
 
 ## 4. User flow
 
-### Primary flow
-
 ```text
 Land on /
     ↓
-Scan hero (headline + HITL artifact)
+Scan hero (headline + CTAs)
     ↓
-Optional: How it works / Security
+Optional: Manifesto / Product / See it / How it works / Safety / FAQ
     ↓
-Click "Get started for free"
+Click "Start free"
     ↓
 /signup
     ↓
 Authenticated → /dashboard
 ```
 
-### Alternative flows
-
-```text
-Click "Log in" → /login
-Click "Documentation" → public docs (or omit until docs exist)
-Already logged in + visit / → redirect /dashboard
-```
-
-### Failure flows
-
-- Signup/login errors are handled on those routes, not here.
-- Broken footer links are a spec failure: do not ship placeholders.
+Alternates: Log in → `/login`. Already logged in + visit `/` → redirect `/dashboard`.
 
 ---
 
@@ -153,46 +132,41 @@ Public site
 ├── /login
 ├── /signup
 ├── /recover-password
-├── /docs              Optional; hide nav item until real
-├── /terms             Required before public launch
-└── /privacy           Required before public launch
+├── /terms
+└── /privacy
 ```
 
-In-page anchors on `/`: `#how-it-works`, `#security`, `#faq`.
+In-page anchors on `/`: `#product`, `#see-it`, `#how-it-works`, `#safety`, `#faq`.
 
 ---
 
 ## 6. Screen: Landing page
 
-### Route
-
-`/`
-
 ### Layout (desktop)
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ Logo    How it works  Security  Docs     Log in  Get started │
+│ Wordmark | Product | How it works | Safety | FAQ | Log in | Start │
 ├──────────────────────────────────────────────────────────────┤
-│ Headline + subhead + CTAs     │  Chat + HITL artifact        │
+│ Centered headline + CTAs · geometric corners                 │
+├──────────┬──────────┬──────────┬─────────────────────────────┤
+│ Your pages│ A yes, first│ Isolated chat│ This week           │
 ├──────────────────────────────────────────────────────────────┤
-│ Proof strip: time-to-value · HITL on writes · one script tag │
+│ Manifesto + rotating chips                                   │
 ├──────────────────────────────────────────────────────────────┤
-│ Problem: three columns                                       │
+│ You decide…  ·  vertical tabs + artifact                     │
 ├──────────────────────────────────────────────────────────────┤
-│ How it works: 01  02  03                                     │
+│ See it finish the request  ·  product scene                  │
+├──────────┬──────────┬────────────────────────────────────────┤
+│ 01 files │ 02 actions│ 03 snippet                            │
+├──────────┬──────────┬────────────────────────────────────────┤
+│ Control  │ Setup    │ Questions     (Go deeper)              │
 ├──────────────────────────────────────────────────────────────┤
-│ Capabilities: four rows, copy | artifact alternating         │
-├──────────────────────────────────────────────────────────────┤
-│ Security / HITL spotlight                                    │
-├──────────────────────────────────────────────────────────────┤
-│ Who it is for: Integrator · Writer · End-user of *their* app │
-├──────────────────────────────────────────────────────────────┤
-│ Compare: help-center bot vs A²I agent                        │
+│ Safety (HITL)                                                │
 ├──────────────────────────────────────────────────────────────┤
 │ FAQ                                                          │
 ├──────────────────────────────────────────────────────────────┤
-│ Closing CTA band                                             │
+│ Ember closing band                                           │
 ├──────────────────────────────────────────────────────────────┤
 │ Footer                                                       │
 └──────────────────────────────────────────────────────────────┘
@@ -204,279 +178,201 @@ In-page anchors on `/`: `#how-it-works`, `#security`, `#faq`.
 
 ### 7.1 Header
 
-Sticky, opaque surface, 1px bottom border, 64px tall, full-width gutter.
+Sticky, solid cream, 1px bottom border, 64px tall. Vertical hairlines between cells.
 
-- **Left:** Wordmark “Actionable AI” (not “A²I” in chrome — too cute for a first visit).
-- **Nav (lg+):** How it works → `#how-it-works`; Security → `#security`; Documentation → `/docs` only if that route exists.
-- **Right:** Log in (secondary / ghost) → `/login`; Get started (primary) → `/signup`.
-- **Below lg:** logo + icon button. Mobile nav is a **top-layer dialog**, not a drawer trapped under the sticky header. Same links plus both CTAs stacked.
+- **Left:** Wordmark “Actionable AI” (Fraunces, no dashboard mark).
+- **Nav (lg+):** Product → `#product`; How it works → `#how-it-works`; Safety → `#safety`; FAQ → `#faq`.
+- **Right:** Log in → `/login`; Start free → `/signup` as a full-height ember cell.
+- **Below lg:** wordmark + dialog menu with the same links and both CTAs.
 
-Do not put pricing, blog, or changelog in the header until those pages exist.
+Do not put pricing, blog, docs, or changelog in the header until those pages exist.
 
 ### 7.2 Footer
 
-1px top border. Four columns on desktop, stacked on mobile.
-
-| Product | Developers | Legal | Company |
-| --- | --- | --- | --- |
-| How it works (`#how-it-works`) | Documentation (if live) | Terms of Service | Contact (mailto or form) |
-| Security (`#security`) | — | Privacy Policy | — |
-
-Copyright: `© {year} Actionable AI`. No social icons unless profiles exist. No “Pricing” until a pricing page ships.
+Dark band. Wordmark + one-liner, then three columns: Product (in-page anchors), Account (Start free / Log in / Contact mailto), Legal (Terms / Privacy). Copyright + “For SaaS products”. No social icons unless profiles exist.
 
 ---
 
 ## 8. Sections and copy
 
-Lock this copy unless a rewrite is explicitly requested. Voice: direct, concrete, second person. Short sentences. Name the mechanism (OpenAPI, HITL, Shadow DOM) once, then say what it does for the reader.
+Voice: direct, concrete, second person. Short sentences. Sell the task, not the install. Installer detail lives in How it works, in plain language.
 
 ### 8.1 Hero
 
-**Eyebrow (optional, 13px meta):** Agent infrastructure for SaaS products
+**Headline:** An assistant that can finish the request.
 
-**Headline:** Give your product an agent that can actually do things.
+**Subheadline:** It answers from the docs you upload. When the customer needs a change — a plan, a file, a seat — it makes that change only after they agree.
 
-**Subheadline:** Embed a widget that answers from your docs, does the work in your product, and asks before anything that cannot be undone. Live in minutes, not a quarter.
+**Primary CTA:** Start free → `/signup`
 
-**Primary CTA:** Get started for free → `/signup`
+**Secondary CTA:** See it work → `#see-it`
 
-**Secondary CTA:** See how it works → `#how-it-works`
-
-**Artifact (right column):** Static but high-fidelity mock of the embeddable widget.
-
-1. User: `Cancel my Pro subscription.`
-2. Agent: `I can cancel your Pro plan. This cannot be undone.`
-3. HITL card:
-   - Title: `Cancel your Pro plan`
-   - Badge: `Cannot be undone` (danger color, not ember)
-   - Consequence in body copy. **No HTTP method, path, tool name, or “API.”**
-   - Buttons: Go back (danger fill) · Confirm (ember fill), equal height, 8px gap
-
-The artifact is the product, not an illustration of people-plus-robots. No stock photos. No lottie blobs.
+No eyebrow. No product screenshot in the hero — the scene lives in **See it**. Corners may hold original geometric marks.
 
 ### 8.2 Proof strip
 
-Three facts, not logos (no customers to name yet). Do not fake company marks.
+Four facts in a hairline grid, visible at all breakpoints. No fake logos.
 
 | Fact | Label |
 | --- | --- |
-| Under 5 minutes | Upload docs, register a tool, copy one script tag |
-| Confirm before it happens | They confirm the action. Then the agent does it. |
-| Isolated widget | Shadow DOM. Your CSS does not leak in; ours does not leak out |
+| Your own pages | Answers come from the docs you upload. |
+| A yes, first | Account changes wait for the customer. |
+| Isolated chat | The widget will not restyle the app. |
+| This week | Docs, a few actions, then it is in the product. |
 
-If a real customer exists later, replace this strip with a logo row *and keep* the three facts as a second line — logos without a claim are empty.
+### 8.3 Manifesto
 
-### 8.3 Problem
+**Line:** The customer should not leave the chat to
 
-**Section title:** Most in-product chat still leaves the user to finish the job.
+**Chips (rotate; all visible):** cancel a plan · export a file · change a seat · get an answer from your docs
 
-**Intro (one sentence):** Documentation lags the codebase, bots paste article links, and a safe agent that can call production APIs usually means a custom project.
+### 8.4 Product (`#product`)
 
-Three columns:
+**Section title:** You decide how the assistant works in the product.
 
-1. **Stale knowledge**
-   The bot answers from a wiki that last matched the product two releases ago.
+Vertical tabs. One panel visible at a time.
 
-2. **Passive answers**
-   “Go to Settings → Billing → Cancel” is not help. It is a reading assignment.
+| Tab | Panel title | Body | Artifact |
+| --- | --- | --- | --- |
+| Knowledge | We read your pages. You keep the source of truth. | Help articles, billing rules, the product guide. If those pages don’t cover the question, the assistant says so. | Docs list + retrieved passage |
+| Actions | The reply can be the file, the plan, or the seat. | Customers ask in the chat. They see what will happen. Then the product does it. | Export chat with zip ready |
+| Control | A change waits on the customer. | Ending a plan, charging a card, or deleting an account shows what will happen in plain language. Confirm does it. Go back stops it. | Annotated HITL card |
+| Embed | One snippet. The chat stays in its own frame. | Paste it in. It will not restyle the app. | Copyable `A2I.init({ workspace, token })` |
 
-3. **Unsafe or unshippable agents**
-   Wiring tool-calling without a confirmation gate is how refunds and deletes escape into production.
+### 8.5 See it (`#see-it`)
 
-No “pain points” heading. The title already states the problem.
+**Section title:** See it finish the request.
 
-### 8.4 How it works (`#how-it-works`)
+Full-width product frame with scenario tabs:
 
-**Section title:** Three steps. Then it lives in your app.
+1. Cancel a plan (default) — HITL card
+2. Export invoices — done line with zip ready
+3. Ask from docs — answer + passage citation
 
-Numbered 01 / 02 / 03, left-aligned, mono numerals.
+Decorative only. No live API.
 
-1. **Feed it what you already have**
-   Drop PDFs, Markdown, or pasted API docs. The agent retrieves from that corpus immediately. No repo connection required for the first trial.
+### 8.6 How it works (`#how-it-works`)
 
-2. **Register the hands**
-   Point at OpenAPI, a JSON schema, or a client-side function. Mark each tool read or write. Writes lock HITL on.
+**Section title:** Three steps. Then it is in the product.
 
-3. **Drop the widget**
-   One script tag, Shadow DOM, signed user context. The same agent your visitor just tested is now on their product.
+Hairline three-column grid:
 
-Each step may show a small artifact: file list → schema snippet → `<script src="…">`. Keep snippets short enough to read without scrolling sideways on mobile.
+1. Add the pages — file chips
+2. Name the changes — plan / file / seat with “Asks first”
+3. Place the chat — copyable snippet; chat stays in its own frame
 
-### 8.5 Capabilities
+Do not bury the snippet in a `<details>` block. Do not say OpenAPI or Shadow DOM.
 
-**Section title:** Built to act, with a brake.
+### 8.7 Go deeper
 
-Four split rows. Alternate artifact side on desktop (copy | visual, then visual | copy). Same order in the DOM for screen readers: heading, body, artifact.
+**Section title:** Go deeper.
 
-1. **Bring your own APIs**
-   Paste OpenAPI or a JSON schema. The platform maps endpoints to LLM tools. You keep the APIs; the agent gets a typed contract.
+Three cards, each a hash link:
 
-2. **Knowledge in minutes**
-   Upload policies, manuals, and product docs. Retrieval is the default path for questions that should not hit a tool.
-
-3. **Human-in-the-loop on writes**
-   Writes show a confirmation card: what will happen, in plain language. They confirm or go back. They never see an API. Nothing runs until they confirm.
-
-4. **A widget that will not fight your CSS**
-   Shadow DOM isolation, small payload, XSS sanitization. Built so an engineer can ship it without a design-system collision.
-
-Do not add a fifth card for “AI-powered” or “enterprise security.” Security has its own section.
-
-### 8.6 Security spotlight (`#security`)
-
-**Section title:** The agent does not get a blank check.
-
-**Body:** Every session carries a signed user token. Tools are classified read or write. Write execution waits on an explicit confirm in the widget. Cancel aborts; the model does not retry the same call quietly. Your backend remains the source of authorization — the platform does not invent permissions.
-
-**Artifact:** Annotated HITL card callouts:
-
-- The action → what will happen, in their words
-- The consequence → enough to decide, no endpoint
-- Go back = abort, Confirm = do it
-- Footnote: “No confirm → nothing runs”
-
-The person using the client’s product confirms the **action**. Endpoints exist only in the integrator dashboard.
-
-This section is the trust closer for David and for whoever signs off on the trial. Keep language operational. Do not cite SOC2 or GDPR as if they were shipped (they are not, in MVP).
-
-### 8.7 Who it is for
-
-**Section title:** One platform, three jobs.
-
-| Audience | They use A²I to |
-| --- | --- |
-| Engineering | Ship a support/agent surface without a custom orchestration project. Register `refundUser`, `upgradePlan`, `exportReport` against real endpoints. |
-| Product / docs | Put current manuals in front of the agent and keep customer-facing wording accurate. |
-| Their end-users | Ask in the product and get the task offered, not a tour of the settings tree. |
-
-Write “their end-users,” never “you, the customer of our customer” in the headline.
-
-### 8.8 Compare
-
-**Section title:** A help-center bot vs an actionable agent
-
-Two-column table. Left is the default they already know. Right is A²I. Do not name competitors.
-
-| | Help-center chatbot | Actionable AI |
+| Card | Line | Target |
 | --- | --- | --- |
-| Question: “How do I export?” | Link to an article | Offer to run export, then do it |
-| Knowledge | Static articles | Uploaded corpus (repo sync later) |
-| Write actions | None, or hidden automations | Visible HITL card |
-| Install | Another Intercom-shaped bubble | One isolated script |
+| Control | A change waits on a yes. | `#safety` |
+| Setup | Three steps. Then it is in the product. | `#how-it-works` |
+| Questions | What it will not do on its own. | `#faq` |
 
-Keep the table to four rows. This is orientation, not a feature matrix.
+### 8.8 Safety (`#safety`)
+
+**Section title:** Nothing writes until they agree.
+
+Body: Ending a plan, charging a card, or deleting an account shows what will happen in plain language. Confirm does it. Go back stops it. Your app still decides who is allowed.
+
+Artifact: annotated HITL card (action / consequence / controls).
 
 ### 8.9 FAQ (`#faq`)
 
-Accordion. One question open at a time. Answers in body size, not legal fine print.
-
-**Do I need to connect GitHub to try this?**
-No. Upload documents and register tools by hand. Repository sync is a later path, not the front door.
-
-**What happens if the agent wants to delete or charge?**
-That is a write. The widget asks them to confirm the action in plain language. Confirm does it. Go back does not. They never see an API.
-
-**Will this restyle our app?**
-The widget runs in Shadow DOM. Host CSS stays out; widget CSS stays in.
-
-**Is there a free tier?**
-Yes. Create an account, ingest a small corpus, and embed the widget. Paid limits and automation come after you have a working agent.
-
-**Where does user data go?**
-Chat and tool calls run through the A²I backend so the model can retrieve and act. You authorize actions with a signed user context. Full data-processing terms live in the Privacy Policy. (Link it. Do not improvise a compliance essay here.)
-
-**Can we talk to sales?**
-For volume, SSO, or a security review, use Contact. The default path is self-serve signup.
+Accordion. One question open at a time. Include: can it change an account alone; missing docs; rewrite help center; GitHub required; restyle app; setup time; try before pay; where conversation goes (link Privacy).
 
 ### 8.10 Closing CTA
 
-**Headline:** Ship the agent this week.
+Solid ember band.
 
-**Subhead:** Create an account, upload a manual, register one action, paste the script tag.
+**Headline:** Start with one document.
 
-**Primary CTA:** Get started for free → `/signup`
+**Subhead:** Name one change it is allowed to make. Then ask it something your customers already ask.
 
-**Secondary:** Log in → `/login`
-
-No testimonial block until there is a real quote with a real name and company.
+**Primary:** Start free (cream on ember) · **Secondary:** Log in (outlined)
 
 ---
 
 ## 9. Components (page-specific)
 
-### HITL artifact (marketing)
+### HITL artifact
 
-- Surface fill, **1px danger border**, 16px padding, 8px radius.
-- Title left: the action in plain language. Badge right: `Cannot be undone` when true.
-- Body: consequence the user needs to decide. **No** HTTP method, path, tool id, or “API.”
-- Go back = danger fill. Confirm = ember fill.
-- Decorative only on `/`. Do not bind it to a live API.
+- Title: action in plain language. Badge: `Cannot be undone` when true.
+- Body: consequence. **No** HTTP method, path, tool id, or “API.”
+- Go back · Confirm. Decorative only on `/`.
 
-### Widget frame
+### Scenario tabs
 
-- Elevated chat panel, ~360px wide in the hero, 8px radius, 1px border.
-- User bubbles: ember fill, accent-foreground text, right aligned.
-- Agent bubbles: elevated fill, left aligned. Not comic-strip tails.
-- Input chrome at the bottom may be visual-only (disabled) so visitors do not think they are chatting with production.
+- `role="tablist"` with keyboard ArrowLeft / ArrowRight.
+- Track `hero_scene` with `scene`: `cancel` | `export` | `ask`.
 
-### FAQ accordion
+### Capability tabs
 
-- Button is the question (section-adjacent 16–18px, weight 500).
-- Chevron rotates 150ms. Collapsed answer is not in the accessibility tree as a visible region (`aria-expanded`).
+- `role="tablist"` with keyboard ArrowUp / ArrowDown (and ArrowLeft / ArrowRight as aliases).
+- Track `capability_tab` with `tab`: `knowledge` | `actions` | `control` | `embed`.
+
+### Embed snippet
+
+- Matches dashboard widget init shape (`A2I.init`).
+- Copy-to-clipboard control.
+
+### Manifesto chips
+
+- Visual only. Active chip announced with `aria-live="polite"`.
 
 ---
 
 ## 10. States, responsive, accessibility
 
-- **Default:** dark theme from system or stored preference; same as the app.
-- **Loading:** this page is static. No page-level spinner. Header CTAs are always enabled.
-- **Logged-in visit to `/`:** redirect to `/dashboard` (no flash of marketing if avoidable).
-- **lg+:** split hero and split capability rows.
-- **Below lg:** single column, gutted padding 16px, hero artifact under copy, table in compare scrolls horizontally if needed rather than wrapping into unreadability.
-- **Focus:** `0 0 0 2px <background>, 0 0 0 4px <accent>`.
-- **Contrast:** body and muted text meet WCAG AA on both themes. Ember buttons: use the token table; do not put orange-400 text on zinc-900 as body copy.
-- Skip link: “Skip to content” targeting the hero heading.
-- Anchor nav must not be the only way to reach How it works / Security / FAQ.
+- **Logged-in visit to `/`:** redirect to `/dashboard`.
+- **lg+:** capability rail left, panel right; how-it-works and go-deeper as three columns.
+- Below `lg`: single column, copy first. Capability tabs stack above the panel.
+- Skip link targets `#hero-heading`.
+- H1 once. Section titles `h2`. FAQ questions and capability panel titles `h3`.
+- `scroll-margin-top` on anchored sections so sticky header does not cover titles.
 
 ---
 
 ## 11. SEO, social, analytics
 
-**Title:** Actionable AI — An agent that answers and acts
-**Meta description:** Embed an AI agent in your product. It answers from your docs, does the work, and asks a human to confirm the action first.
+**Title:** Actionable AI — An assistant that can finish the request.
 
-**Open Graph / Twitter:** dark hero crop (headline + HITL card), 1200×630. Alt text: “Actionable AI landing page showing a chat confirmation to cancel a subscription.”
+**Meta description:** Put an assistant in your product. It answers from your docs and makes the change — a plan, a file, a seat — only after the customer agrees.
 
-**H1:** the hero headline, once. Section titles are `h2`. FAQ questions are `h3`.
-
-**Analytics events (minimum):**
+**Analytics events:**
 
 | Event | When |
 | --- | --- |
 | `landing_view` | Page view |
-| `cta_get_started` | Any “Get started” click, with `placement`: `header` \| `hero` \| `footer_band` |
+| `cta_get_started` | Any “Start free” click, with `placement`: `header` \| `hero` \| `footer_band` |
 | `cta_login` | Log in click |
 | `nav_anchor` | In-page nav, with `target` id |
+| `hero_scene` | Scenario tab selected, with `scene` |
+| `capability_tab` | Product tab selected, with `tab` |
 
-No fake live-chat widget on the marketing page. It competes with the product screenshot.
+No fake live-chat widget on the marketing page.
 
 ---
 
 ## 12. Out of scope (MVP page)
 
-- Pricing page and plan comparison
-- Blog, changelog, careers
-- Interactive sandbox on `/` (belongs post-signup)
+- Pricing, blog, changelog, careers, docs nav
+- Interactive sandbox on `/`
 - Customer logo wall, invented quotes
 - SOC2 / GDPR badges
 - Localization
-- Cookie banner until legal requires it; if required, keep it a bar, not a modal that blocks the hero
+- Cookie modal that blocks the hero
+- Competitor comparison table (the capability module and product scene do that work)
 
 ---
 
 ## 13. Implementation notes
 
-- `/` is a public route. Auth redirect applies only when the session is valid (send those users to `/dashboard`).
-- Reuse app tokens for color/type; do not introduce a second marketing CSS universe. Swap teal tokens for ember in the shared theme when this page is built.
-- Prefer CSS and static markup for the HITL mock. No scroll-driven fade of the hero.
-- Legal pages may use `max-width: 65ch`, still left-aligned to the gutter.
+- Source: `frontend/src/features/marketing/LandingPage.tsx`, `artifacts.tsx`, `LandingHeader.tsx`, `LandingFooter.tsx`, marketing tokens in `frontend/src/styles/index.css`.
+- Playwright: `frontend/tests/landing.spec.ts` — promise, CTAs, manifesto / product / safety headings, no OpenAPI/Shadow DOM, scenario tabs, capability tabs.

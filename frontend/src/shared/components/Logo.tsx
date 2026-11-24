@@ -22,7 +22,7 @@ export function Logo({
     <span className={cn("inline-flex items-center gap-2", className)}>
       <span
         className={cn(
-          "bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-md",
+          "bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-lg",
           variant === "icon" ? "size-6" : "size-8",
         )}
       >
@@ -31,7 +31,7 @@ export function Logo({
       {showWordmark && (
         <span
           className={cn(
-            "text-foreground text-base font-semibold tracking-tight",
+            "font-display text-foreground text-[1.2rem] font-medium tracking-tight",
             variant === "responsive" && "group-data-[collapsible=icon]:hidden",
           )}
         >

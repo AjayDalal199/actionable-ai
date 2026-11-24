@@ -20,7 +20,7 @@ export function ChatPage() {
     <div className="flex h-[calc(100dvh-10.25rem-2px)] min-h-112 flex-col gap-4 md:h-[calc(100dvh-11.25rem-2px)]">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
+          <h1 className="page-title">Chat</h1>
           <Badge variant="secondary">Sandbox</Badge>
         </div>
         <p
@@ -89,7 +89,7 @@ function ChatReady({ workspaceId }: { workspaceId: string }) {
   if (rows.length === 0) {
     return (
       <div
-        className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-xl border px-4 py-16 text-center"
+        className="bg-card flex min-h-0 flex-1 flex-col items-center justify-center rounded-xl border px-4 py-16 text-center"
         data-testid="chat-empty"
       >
         <div className="bg-muted mb-4 rounded-full p-4">
@@ -113,7 +113,7 @@ function ChatReady({ workspaceId }: { workspaceId: string }) {
     chat.draft.trim().length > 0 && !chat.busy && !chat.awaitingDecision
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+    <div className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
       <div className="flex items-center justify-end border-b px-3 py-2">
         <Button
           type="button"
@@ -228,7 +228,7 @@ function ChatTurnView({
   return (
     <section
       aria-label={turn.title || "Confirmation"}
-      className="max-w-lg rounded-xl border p-4"
+      className="border-primary/25 max-w-lg rounded-xl border bg-card p-4"
       data-testid="hitl-card"
     >
       <p className="font-medium">{turn.title}</p>

@@ -12,20 +12,22 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
   head: () => ({
     meta: [
-      { title: "Actionable AI — An agent that answers and acts" },
+      {
+        title: "Actionable AI — An assistant that can finish the request.",
+      },
       {
         name: "description",
         content:
-          "Embed an AI agent in your product. It answers from your docs, does the work, and asks a human to confirm the action first.",
+          "Put an assistant in your product. It answers from your docs and makes the change — a plan, a file, a seat — only after the customer agrees.",
       },
       {
         property: "og:title",
-        content: "Actionable AI — An agent that answers and acts",
+        content: "Actionable AI — An assistant that can finish the request.",
       },
       {
         property: "og:description",
         content:
-          "Embed an AI agent in your product. It answers from your docs, does the work, and asks a human to confirm the action first.",
+          "Put an assistant in your product. It answers from your docs and makes the change — a plan, a file, a seat — only after the customer agrees.",
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],
