@@ -2,6 +2,16 @@
 
 ## Latest Changes
 
+## 0.2.1 (2026-11-30)
+
+### Features
+
+* Restyle the product around cream, ember, and Fraunces so marketing, auth, dashboard, and the widget share one visual system.
+
+### Docs
+
+* Document the RAG path that is in the code today so retrieval and ingestion stay obvious.
+
 ## 0.2.0 (2026-10-31)
 
 ### Features

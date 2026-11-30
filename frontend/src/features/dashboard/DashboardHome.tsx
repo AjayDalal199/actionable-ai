@@ -37,7 +37,7 @@ export function DashboardHome() {
         <p className="text-muted-foreground max-w-sm truncate">
           Hi, {currentUser?.full_name || currentUser?.email}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">Quick Start</h1>
+        <h1 className="page-title mt-1">Quick Start</h1>
         <p className="text-muted-foreground mt-1">
           Name your workspace → upload a doc → ask a question → add the widget
         </p>
@@ -161,7 +161,9 @@ function QuickStartStep({
   title: string
 }) {
   return (
-    <li className={cn("rounded-xl border p-5", disabled && "opacity-60")}>
+    <li
+      className={cn("bg-card rounded-xl border p-5", disabled && "opacity-60")}
+    >
       <div className="flex items-start gap-4">
         <span
           className={cn(
@@ -173,8 +175,8 @@ function QuickStartStep({
         >
           {done ? <Check className="size-4" /> : n}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+          <div className="w-full">
             <p className="font-medium">{title}</p>
             <p className="text-muted-foreground mt-1 text-sm">{description}</p>
           </div>

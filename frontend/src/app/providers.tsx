@@ -6,7 +6,7 @@ import { Toaster } from "@/shared/ui/sonner"
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+    <ThemeProvider defaultTheme="light" storageKey="a2i-ui-theme">
       <QueryClientProvider client={queryClient}>
         {children}
         <Toaster richColors closeButton />

@@ -43,7 +43,7 @@ export function MembersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Members</h1>
+          <h1 className="page-title">Members</h1>
           <p className="text-muted-foreground">
             People who can use this workspace
           </p>

@@ -11,30 +11,23 @@ function goToLogin() {
 export const NotFound = () => {
   return (
     <div
-      className="flex min-h-screen items-center justify-center flex-col p-4"
+      className="flex min-h-screen flex-col items-center justify-center p-6 text-center"
       data-testid="not-found"
     >
-      <div className="flex items-center z-10">
-        <div className="flex flex-col ml-4 items-center justify-center p-4">
-          <span className="text-6xl md:text-8xl font-bold leading-none mb-4">
-            404
-          </span>
-          <span className="text-2xl font-bold mb-2">Oops!</span>
-        </div>
-      </div>
-
-      <p className="text-lg text-muted-foreground mb-4 text-center z-10">
+      <p className="font-display text-6xl font-medium tracking-tight md:text-8xl">
+        404
+      </p>
+      <h1 className="page-title mt-4">This page is not here</h1>
+      <p className="text-muted-foreground mt-3 max-w-md text-base">
         The page you are looking for was not found.
       </p>
-      <div className="z-10 flex gap-2">
+      <div className="mt-8 flex gap-2">
         {isLoggedIn() ? (
-          <Button className="mt-4" onClick={goToLogin}>
-            Log out
-          </Button>
+          <Button onClick={goToLogin}>Log out</Button>
         ) : (
-          <Link to="/">
-            <Button className="mt-4">Go home</Button>
-          </Link>
+          <Button asChild>
+            <Link to="/">Go home</Link>
+          </Button>
         )}
       </div>
     </div>

@@ -3,14 +3,11 @@ import { Menu, X } from "lucide-react"
 import { useId, useRef } from "react"
 
 import { track } from "@/features/marketing/analytics"
-import { Appearance } from "@/shared/components/Appearance"
-import { Logo } from "@/shared/components/Logo"
-import { Button } from "@/shared/ui/button"
 
 const NAV = [
+  { label: "Product", hash: "product" },
   { label: "How it works", hash: "how-it-works" },
-  { label: "Features", hash: "features" },
-  { label: "Security", hash: "security" },
+  { label: "Safety", hash: "safety" },
   { label: "FAQ", hash: "faq" },
 ] as const
 
@@ -22,51 +19,52 @@ export function LandingHeader() {
   const closeNav = () => dialogRef.current?.close()
 
   return (
-    <header className="bg-background sticky top-0 z-40">
-      <div className="page-content flex h-16 items-center gap-8 border-b">
-        <Logo to="/" />
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Page">
+    <header className="sticky top-0 z-40 border-b border-[#e7dfd6] bg-[#f6f1ea]">
+      <div className="flex h-16 items-stretch">
+        <Link
+          to="/"
+          className="font-display flex items-center border-r border-[#e7dfd6] px-5 text-[1.35rem] tracking-tight"
+        >
+          Actionable AI
+        </Link>
+        <nav className="hidden items-stretch lg:flex" aria-label="Page">
           {NAV.map((item) => (
             <Link
               key={item.hash}
               to="/"
               hash={item.hash}
-              className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors duration-150"
+              className="flex items-center border-r border-[#e7dfd6] px-5 text-sm font-medium text-[#57534e] transition-colors duration-150 hover:text-[#1c1917]"
               onClick={() => track({ event: "nav_anchor", target: item.hash })}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <Appearance />
-          <div className="hidden items-center gap-2 lg:flex">
-            <Button variant="ghost" size="lg" asChild>
-              <Link to="/login" onClick={() => track({ event: "cta_login" })}>
-                Log in
-              </Link>
-            </Button>
-            <Button size="lg" asChild>
-              <Link
-                to="/signup"
-                onClick={() =>
-                  track({ event: "cta_get_started", placement: "header" })
-                }
-              >
-                Get started
-              </Link>
-            </Button>
-          </div>
-          <Button
+        <div className="ml-auto flex items-stretch">
+          <Link
+            to="/login"
+            className="hidden items-center px-5 text-sm font-medium text-[#57534e] transition-colors hover:text-[#1c1917] lg:flex"
+            onClick={() => track({ event: "cta_login" })}
+          >
+            Log in
+          </Link>
+          <Link
+            to="/signup"
+            className="hidden items-center bg-[#c2410c] px-6 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white lg:flex"
+            onClick={() =>
+              track({ event: "cta_get_started", placement: "header" })
+            }
+          >
+            Start free
+          </Link>
+          <button
             type="button"
-            variant="outline"
-            size="icon"
-            className="lg:hidden"
+            className="inline-flex size-16 items-center justify-center border-l border-[#e7dfd6] lg:hidden"
             aria-label="Open menu"
             onClick={openNav}
           >
-            <Menu />
-          </Button>
+            <Menu className="size-4" />
+          </button>
         </div>
       </div>
 
@@ -82,28 +80,27 @@ export function LandingHeader() {
         }}
         onClose={closeNav}
       >
-        <div className="bg-background flex h-full flex-col">
-          <div className="page-content flex h-16 items-center justify-between border-b">
+        <div className="flex h-full flex-col bg-[#f6f1ea] text-[#1c1917]">
+          <div className="flex h-16 items-center justify-between border-b border-[#e7dfd6] px-5">
             <p id={titleId} className="text-sm font-medium">
               Menu
             </p>
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="icon"
+              className="inline-flex size-10 items-center justify-center"
               aria-label="Close menu"
               onClick={closeNav}
             >
-              <X />
-            </Button>
+              <X className="size-4" />
+            </button>
           </div>
-          <nav className="page-content flex flex-1 flex-col gap-1 py-6">
+          <nav className="flex flex-1 flex-col gap-1 px-5 py-6">
             {NAV.map((item) => (
               <Link
                 key={item.hash}
                 to="/"
                 hash={item.hash}
-                className="hover:bg-muted rounded-lg px-3 py-3 text-base font-medium"
+                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-white"
                 onClick={() => {
                   track({ event: "nav_anchor", target: item.hash })
                   closeNav()
@@ -113,28 +110,26 @@ export function LandingHeader() {
               </Link>
             ))}
             <div className="mt-6 flex flex-col gap-2">
-              <Button variant="outline" size="lg" asChild>
-                <Link
-                  to="/login"
-                  onClick={() => {
-                    track({ event: "cta_login" })
-                    closeNav()
-                  }}
-                >
-                  Log in
-                </Link>
-              </Button>
-              <Button size="lg" asChild>
-                <Link
-                  to="/signup"
-                  onClick={() => {
-                    track({ event: "cta_get_started", placement: "header" })
-                    closeNav()
-                  }}
-                >
-                  Get started for free
-                </Link>
-              </Button>
+              <Link
+                to="/login"
+                className="m-btn m-btn-secondary"
+                onClick={() => {
+                  track({ event: "cta_login" })
+                  closeNav()
+                }}
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="m-btn m-btn-primary"
+                onClick={() => {
+                  track({ event: "cta_get_started", placement: "header" })
+                  closeNav()
+                }}
+              >
+                Start free
+              </Link>
             </div>
           </nav>
         </div>

@@ -118,7 +118,7 @@ export function JoinWorkspace({
     return (
       <AuthLayout>
         <div className="flex flex-col items-center gap-4 text-center">
-          <h1 className="text-2xl font-bold">Invite is invalid</h1>
+          <h1 className="page-title">Invite is invalid</h1>
           <p className="text-muted-foreground text-sm">
             This link may have expired. Ask a workspace admin to send a new
             invite.
@@ -139,7 +139,7 @@ export function JoinWorkspace({
     return (
       <AuthLayout>
         <div className="flex flex-col items-center gap-4 text-center">
-          <h1 className="text-2xl font-bold">Already a member</h1>
+          <h1 className="page-title">Already a member</h1>
           <p className="text-muted-foreground text-sm">
             You already have access to {invite.workspace_name}.
           </p>
@@ -158,7 +158,7 @@ export function JoinWorkspace({
       <AuthLayout>
         <div className="flex flex-col gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Decline invite</h1>
+            <h1 className="page-title">Decline invite</h1>
             <p className="text-muted-foreground text-sm">
               {alreadyDeclined
                 ? `You already declined ${invite.workspace_name}.`
@@ -199,7 +199,7 @@ export function JoinWorkspace({
     <AuthLayout>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold">Join {invite.workspace_name}</h1>
+          <h1 className="page-title">Join {invite.workspace_name}</h1>
           <p className="text-muted-foreground text-sm">
             You were invited as {roleLabel[invite.role]}.
           </p>

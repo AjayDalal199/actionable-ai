@@ -11,28 +11,25 @@ function goToLogin() {
 export const ErrorComponent = () => {
   return (
     <div
-      className="flex min-h-screen items-center justify-center flex-col p-4"
+      className="flex min-h-screen flex-col items-center justify-center p-6 text-center"
       data-testid="error-component"
     >
-      <div className="flex items-center z-10">
-        <div className="flex flex-col ml-4 items-center justify-center p-4">
-          <span className="text-6xl md:text-8xl font-bold leading-none mb-4">
-            Error
-          </span>
-          <span className="text-2xl font-bold mb-2">Oops!</span>
-        </div>
-      </div>
-
-      <p className="text-lg text-muted-foreground mb-4 text-center z-10">
-        Something went wrong. Please try again.
+      <p className="font-display text-6xl font-medium tracking-tight md:text-8xl">
+        Error
       </p>
-      {isLoggedIn() ? (
-        <Button onClick={goToLogin}>Log out</Button>
-      ) : (
-        <Link to="/login">
-          <Button>Go Home</Button>
-        </Link>
-      )}
+      <h1 className="page-title mt-4">Something went wrong</h1>
+      <p className="text-muted-foreground mt-3 max-w-md text-base">
+        Please try again.
+      </p>
+      <div className="mt-8">
+        {isLoggedIn() ? (
+          <Button onClick={goToLogin}>Log out</Button>
+        ) : (
+          <Button asChild>
+            <Link to="/login">Go home</Link>
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

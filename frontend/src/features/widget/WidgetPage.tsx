@@ -90,7 +90,7 @@ export function WidgetPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Widget</h1>
+        <h1 className="page-title">Widget</h1>
         <p className="text-muted-foreground">
           One script on your site. End users confirm writes in plain language.
         </p>
@@ -178,7 +178,7 @@ function WidgetInstall({
           claims are <code>sub</code> and <code>exp</code>. <code>email</code>{" "}
           is optional. The dashboard login token is not an end-user token.
         </p>
-        <pre className="bg-muted overflow-auto rounded-md p-4 text-xs">
+        <pre className="overflow-auto rounded-xl bg-[#1c1917] p-4 font-mono text-[13px] leading-relaxed text-[#f6f1ea]">
           {snippet}
         </pre>
         <div>
